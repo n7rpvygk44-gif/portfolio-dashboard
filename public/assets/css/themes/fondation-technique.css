@@ -2,7 +2,7 @@
    Thème « Fondation technique » (clair, moderne, HUD) : univers de Fondation d'Asimov.
    - Ciel d'aube galactique sur une grille de plan technique
    - Typographie sans empattement, étiquettes et données en monospace (façon interface)
-   - Planètes Trantor, Terminus, Synnax avec repères de ciblage, vaisseau de Seldon
+   - Planètes Terminus, Synnax avec repères de ciblage, vaisseau de Seldon
    - Le Radiant façon HUD : graduations, rayons vers les 6 compétences
    Touches : Death Stranding 2 (réseau chiral entre les planètes, statut « connecté »)
    et Matrix (équations qui défilent dans les anneaux du Radiant).
@@ -51,7 +51,6 @@
 .fondation-scene .planet { position: absolute; aspect-ratio: 1; }
 .fondation-scene .planet-crop { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
 .fondation-scene .planet img { width: 100%; height: auto; display: block; }
-.fondation-scene .trantor { width: min(32vw, 460px); right: -6vw; top: 9vh; }
 .fondation-scene .terminus { width: min(17vw, 250px); left: -2vw; bottom: 8vh; }
 .fondation-scene .synnax { width: min(8vw, 120px); left: 4vw; top: 26vh; }
 /* Repère de ciblage : cercle en pointillés qui tourne autour de la planète */
@@ -102,7 +101,6 @@
 }
 @keyframes hud-spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) {
-    .fondation-scene .trantor { width: 44vw; right: -16vw; top: 5vh; opacity: 0.3; }
     .fondation-scene .terminus { width: 30vw; left: -14vw; opacity: 0.25; }
     .fondation-scene .synnax, .fondation-scene .strands, .fondation-scene .tag { display: none; }
     .fondation-scene .vaisseau { width: 30vw; opacity: 0.7; }
@@ -249,7 +247,7 @@
 .theme-fondation-technique .subtitle { font: 600 0.8rem/1.5 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-text); }
 /* Télémétrie décorative (lue comme vide par les lecteurs d'écran) */
 .theme-fondation-technique .hero::after {
-    content: "STATUT ........ ACTIF\A PLAN ........ SELDON\A ORIGINE ..... TERMINUS\A CIBLE ....... TRANTOR\A RÉSEAU ...... CHIRAL ●\A ÉCHÉANCE .... 12.2027" / "";
+    content: "STATUT ........ ACTIF\A PLAN ........ SELDON\A ORIGINE ..... TERMINUS\A CIBLE ....... SISR\A RÉSEAU ...... CHIRAL ●\A ÉCHÉANCE .... 12.2027" / "";
     grid-column: 2;
     grid-row: 1 / span 4;
     align-self: center;

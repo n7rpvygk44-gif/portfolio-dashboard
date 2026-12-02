@@ -1,5 +1,5 @@
 // Thème « Fondation » (inspiré de la série) :
-// - décor : Trantor seule, avec son orbite ;
+// - décor : orbites dorées en haut à droite, autour d'un point lumineux ;
 // - le Radiant : sphère d'équations en 3D autour du plan des compétences ;
 // - cinématique : introduction du Radiant (une fois par visite), puis déploiement
 //   des éléments de l'interface, comme projetés par le Radiant.
@@ -719,268 +719,93 @@
         window.addEventListener('pageshow', () => { root.classList.remove('leaving'); s.canvas.remove(); }, { once: true });
     }
 
-    // ----- Décor : Trantor -----
-    // Planète-ville vue depuis l'espace, dessinée à la main sur canvas (création originale) :
-    // face nocturne constellée des lumières de la ville, croissant éclairé et halo d'atmosphère
-    // bleutés, et grands anneaux orbitaux métalliques qui passent devant et derrière la planète.
-    function trantorPlanet(holder) {
-        const canvas = document.createElement('canvas');
-        canvas.className = 'trantor-canvas';
-        const c = canvas.getContext('2d');
-        holder.appendChild(canvas);
-        let w = 0, dpr = 1;
-        // Lumières de la ville et quartiers : semés une fois, en coordonnées du disque (-1..1).
-        const lights = [];
-        for (let i = 0; i < 1400; i++) {
-            // Les lumières suivent un quadrillage irrégulier, comme des avenues.
-            const gx = Math.round((Math.random() * 2 - 1) * 26) / 26 + (Math.random() - 0.5) * 0.02;
-            const gy = (Math.random() * 2 - 1);
-            const pick = Math.random() < 0.5 ? [gx, gy] : [gy, gx];
-            if (pick[0] * pick[0] + pick[1] * pick[1] < 0.97) {
-                lights.push({ x: pick[0], y: pick[1], a: 0.25 + Math.random() * 0.75, tw: Math.random() * 6.28 });
-            }
-        }
-        const districts = [];
-        for (let i = 0; i < 70; i++) {
-            const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 0.9;
-            districts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, s: 0.05 + Math.random() * 0.14, warm: Math.random() < 0.6 });
-        }
-        const stars = [];
-        for (let i = 0; i < 120; i++) {
-            stars.push({ x: Math.random(), y: Math.random(), a: 0.2 + Math.random() * 0.7, s: Math.random() < 0.1 ? 1.4 : 0.8 });
-        }
-        // Anneaux : rayons (en fraction du rayon de la planète), aplatissement, inclinaison, nombre de voies.
-        const RINGS = [
-            { rx: 1.75, ry: 0.32, rot: -0.32, lanes: 5, gap: 0.035, speed: 0.04 },
-            { rx: 1.55, ry: 0.62, rot: 0.42, lanes: 4, gap: 0.03, speed: -0.03 },
-            { rx: 2.1, ry: 0.18, rot: 0.08, lanes: 3, gap: 0.04, speed: 0.02 },
+    // ----- Décor : orbites dorées -----
+    // En haut à droite, cinq ellipses fines autour d'un point lumineux, parcourues par de petites
+    // lumières (création originale, en SVG). Les couleurs viennent des variables du thème (--gold,
+    // --glow) : voir fondation.css. Le décor reste immobile avec « Réduire les animations »
+    // ou le réglage du système, et ce choix est relu à chaque image (l'option peut changer en cours de visite).
+    function orbitsDecor(scene) {
+        const C = 300; // centre du dessin (viewBox 600 × 600)
+        // Ellipses : demi-axes, inclinaison (degrés), durée d'un tour (secondes) et position des lumières (0..1).
+        const ORBITS = [
+            { rx: 62, ry: 26, tilt: -18, period: 26, lights: [0.1, 0.6] },
+            { rx: 112, ry: 44, tilt: -9, period: 42, lights: [0.35, 0.85] },
+            { rx: 165, ry: 62, tilt: 4, period: 64, lights: [0.2, 0.7] },
+            { rx: 220, ry: 82, tilt: 14, period: 90, lights: [0.5, 0.95] },
+            { rx: 278, ry: 100, tilt: 24, period: 124, lights: [0.05, 0.42, 0.78] },
         ];
-        function resize() {
-            const r = holder.getBoundingClientRect();
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            w = Math.max(10, Math.round(r.width));
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(w * dpr);
+        const el = (name, attrs) => {
+            const node = document.createElementNS(svgNS, name);
+            Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
+            return node;
+        };
+        const svg = el('svg', { class: 'orbites', viewBox: '0 0 600 600', focusable: 'false' });
+        const defs = el('defs', {});
+        const halo = el('radialGradient', { id: 'orbites-halo' });
+        [[0, 0.9], [0.25, 0.35], [1, 0]].forEach(([offset, opacity]) => {
+            halo.appendChild(el('stop', { offset: offset, 'stop-opacity': opacity }));
+        });
+        const blur = el('filter', { id: 'orbites-flou', x: '-200%', y: '-200%', width: '500%', height: '500%' });
+        blur.appendChild(el('feGaussianBlur', { stdDeviation: '2.2' }));
+        defs.append(halo, blur);
+        svg.appendChild(defs);
+
+        const lights = [];
+        ORBITS.forEach((o, i) => {
+            const g = el('g', { class: 'orbite', transform: 'rotate(' + o.tilt + ' ' + C + ' ' + C + ')' });
+            g.style.setProperty('--n', i);
+            g.appendChild(el('ellipse', { cx: C, cy: C, rx: o.rx, ry: o.ry }));
+            o.lights.forEach((start) => {
+                const glow = el('circle', { class: 'lueur', r: 5, filter: 'url(#orbites-flou)' });
+                const dot = el('circle', { class: 'lumiere', r: 1.8 });
+                g.append(glow, dot);
+                lights.push({ o: o, start: start, nodes: [glow, dot] });
+            });
+            svg.appendChild(g);
+        });
+        // Le point lumineux au centre : un halo doux et un cœur net.
+        svg.appendChild(el('circle', { class: 'centre-halo', cx: C, cy: C, r: 46, fill: 'url(#orbites-halo)' }));
+        svg.appendChild(el('circle', { class: 'centre', cx: C, cy: C, r: 3.2 }));
+        scene.appendChild(svg);
+
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const still = () => motionQuery.matches || root.classList.contains('a11y-motion');
+        function place(t) {
+            lights.forEach((l) => {
+                const a = (l.start + t / l.o.period) * Math.PI * 2;
+                const x = C + Math.cos(a) * l.o.rx, y = C + Math.sin(a) * l.o.ry;
+                l.nodes.forEach((n) => { n.setAttribute('cx', x.toFixed(2)); n.setAttribute('cy', y.toFixed(2)); });
+            });
         }
-        function ringArc(ring, P, from, to, t) {
-            // Un anneau = une immense structure d'acier, découpée en segments par des nervures.
-            // Chaque segment prend la lumière selon sa position face à l'étoile (en haut à droite) :
-            // presque noir à l'ombre, reflets cuivrés côté éclairé, comme dans la série.
-            const band = ring.lanes * ring.gap;
-            const steps = 120;
-            const cr = Math.cos(ring.rot), sr = Math.sin(ring.rot);
-            const at = (ang, k) => [Math.cos(ang) * ring.rx * P * k, Math.sin(ang) * ring.ry * P * k];
-            const light = (ang) => {
-                const [x, y] = at(ang, 1);
-                const sx = x * cr - y * sr, sy = x * sr + y * cr;
-                return Math.min(1, Math.max(0, 0.5 + (sx * 0.75 - sy * 0.65) / (ring.rx * P * 1.6)));
-            };
-            c.lineCap = 'butt';
-            for (let i = 0; i < steps; i++) {
-                const a0 = from + (to - from) * i / steps, a1 = from + (to - from) * (i + 1.05) / steps;
-                const lf = light((a0 + a1) / 2);
-                const rib = i % 6 === 0;
-                // Corps du segment : acier sombre, éclairci et réchauffé côté lumière.
-                const r = Math.round(14 + 70 * lf * lf), g = Math.round(18 + 50 * lf * lf), b = Math.round(26 + 40 * lf * lf);
-                c.strokeStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
-                c.lineWidth = Math.max(2, band * P * 0.95);
-                c.beginPath();
-                c.ellipse(0, 0, ring.rx * P * (1 + band / 2), ring.ry * P * (1 + band / 2), 0, a0, a1);
-                c.stroke();
-                // Voies intérieures : fines rainures plus sombres.
-                for (let l = 1; l < ring.lanes; l++) {
-                    const k = 1 + l * ring.gap;
-                    c.strokeStyle = 'rgba(0, 0, 0, ' + (0.35 + 0.2 * lf).toFixed(2) + ')';
-                    c.lineWidth = Math.max(0.5, w / 700);
-                    c.beginPath();
-                    c.ellipse(0, 0, ring.rx * P * k, ring.ry * P * k, 0, a0, a1);
-                    c.stroke();
-                }
-                // Arêtes : liseré cuivré qui s'allume seulement là où la lumière frappe.
-                const edge = Math.pow(lf, 2.2);
-                [0, ring.lanes].forEach((l, n) => {
-                    const k = 1 + l * ring.gap;
-                    c.strokeStyle = 'rgba(' + Math.round(150 + 105 * edge) + ',' + Math.round(95 + 95 * edge) + ',' + Math.round(70 + 80 * edge) + ',' + (0.15 + 0.85 * edge * (n ? 1 : 0.7)).toFixed(3) + ')';
-                    c.lineWidth = Math.max(0.7, w / 420);
-                    c.beginPath();
-                    c.ellipse(0, 0, ring.rx * P * k, ring.ry * P * k, 0, a0, a1);
-                    c.stroke();
-                });
-                // Nervures transversales qui donnent l'échelle de la structure.
-                if (rib) {
-                    const p0 = at(a0, 1), p1 = at(a0, 1 + band);
-                    c.strokeStyle = 'rgba(' + Math.round(60 + 160 * edge) + ',' + Math.round(50 + 110 * edge) + ',' + Math.round(45 + 80 * edge) + ',0.6)';
-                    c.lineWidth = Math.max(0.5, w / 800);
-                    c.beginPath();
-                    c.moveTo(p0[0], p0[1]);
-                    c.lineTo(p1[0], p1[1]);
-                    c.stroke();
+        place(0);
+        let last = 0, t = 0, prev = 0;
+        function loop(now) {
+            // Mouvement lent : une image toutes les 40 ms suffit et ménage la batterie.
+            if (now - last > 40) {
+                const dt = prev ? Math.min(0.1, (now - prev) / 1000) : 0;
+                prev = now;
+                last = now;
+                if (!still()) {
+                    t += dt;
+                    place(t);
                 }
             }
-            // Navettes qui circulent le long de l'anneau.
-            for (let n = 0; n < 4; n++) {
-                const ang = from + ((n / 4 + t * ring.speed) % 1 + 1) % 1 * (to - from);
-                const [x, y] = at(ang, 1 + band * 0.5);
-                c.fillStyle = 'rgba(210, 230, 255, 0.85)';
-                c.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
-            }
-        }
-        function draw(t) {
-            const cx = w * 0.47, cy = w * 0.53, P = w * 0.34;
-            c.setTransform(dpr, 0, 0, dpr, 0, 0);
-            // Ciel : noir bleuté, étoiles.
-            const sky = c.createRadialGradient(cx * 1.3, cy * 0.6, 0, cx, cy, w * 0.75);
-            sky.addColorStop(0, '#16233a');
-            sky.addColorStop(1, '#03050a');
-            c.fillStyle = sky;
-            c.fillRect(0, 0, w, w);
-            stars.forEach((s) => {
-                c.fillStyle = 'rgba(220, 230, 255, ' + s.a + ')';
-                c.fillRect(s.x * w, s.y * w, s.s, s.s);
-            });
-            // Moitiés arrière des anneaux.
-            RINGS.forEach((ring) => {
-                c.save();
-                c.translate(cx, cy);
-                c.rotate(ring.rot);
-                ringArc(ring, P, Math.PI, Math.PI * 2, t);
-                c.restore();
-            });
-            // La lumière de l'étoile vient d'en haut à droite.
-            const lx = cx + P * 0.55, ly = cy - P * 0.5;
-            // Disque de la planète.
-            c.save();
-            c.beginPath();
-            c.arc(cx, cy, P, 0, 6.283);
-            c.clip();
-            const body = c.createRadialGradient(cx - P * 0.3, cy + P * 0.3, 0, cx, cy, P);
-            body.addColorStop(0, '#0a0f1a');
-            body.addColorStop(0.8, '#101a2c');
-            body.addColorStop(1, '#1b2c46');
-            c.fillStyle = body;
-            c.fillRect(cx - P, cy - P, P * 2, P * 2);
-            // Quartiers : nappes sombres et plaques plus claires de la ville-planète.
-            districts.forEach((d) => {
-                const g = c.createRadialGradient(cx + d.x * P, cy + d.y * P, 0, cx + d.x * P, cy + d.y * P, d.s * P);
-                g.addColorStop(0, d.warm ? 'rgba(120, 95, 60, 0.35)' : 'rgba(70, 95, 130, 0.35)');
-                g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                c.fillStyle = g;
-                c.fillRect(cx + (d.x - d.s) * P, cy + (d.y - d.s) * P, d.s * 2 * P, d.s * 2 * P);
-            });
-            // Face éclairée : surface gris-bleu lumineuse côté étoile.
-            const lit = c.createRadialGradient(lx + P * 0.2, ly - P * 0.2, 0, lx, ly, P * 1.5);
-            lit.addColorStop(0, 'rgba(205, 225, 250, 0.9)');
-            lit.addColorStop(0.3, 'rgba(130, 160, 200, 0.6)');
-            lit.addColorStop(0.6, 'rgba(50, 70, 105, 0.25)');
-            lit.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            c.fillStyle = lit;
-            c.fillRect(cx - P, cy - P, P * 2, P * 2);
-            // Terminateur : la nuit couvre le reste du disque, avec un bord adouci.
-            const night = c.createRadialGradient(cx - P * 0.42, cy + P * 0.38, 0, cx - P * 0.42, cy + P * 0.38, P * 1.45);
-            night.addColorStop(0, 'rgba(3, 6, 12, 0.92)');
-            night.addColorStop(0.62, 'rgba(3, 6, 12, 0.85)');
-            night.addColorStop(0.8, 'rgba(3, 6, 12, 0.3)');
-            night.addColorStop(1, 'rgba(3, 6, 12, 0)');
-            c.fillStyle = night;
-            c.fillRect(cx - P, cy - P, P * 2, P * 2);
-            // Lumières de la ville sur la face nocturne, par-dessus l'ombre.
-            lights.forEach((p) => {
-                const dark = Math.min(1, Math.max(0, 0.55 - (p.x * 0.6 - p.y * 0.55)));
-                const tw = 0.75 + 0.25 * Math.sin(t * 1.5 + p.tw);
-                c.fillStyle = 'rgba(255, 196, 110, ' + (p.a * dark * tw).toFixed(3) + ')';
-                c.fillRect(cx + p.x * P, cy + p.y * P, 1, 1);
-                // Côté jour, la même trame urbaine apparaît en gris acier.
-                if (dark < 0.4) {
-                    c.fillStyle = 'rgba(190, 205, 225, ' + (p.a * (0.4 - dark) * 0.6).toFixed(3) + ')';
-                    c.fillRect(cx + p.x * P, cy + p.y * P, 1.4, 1.4);
-                }
-            });
-            c.restore();
-            // Atmosphère : liseré bleu continu, intense face à l'étoile et qui s'éteint vers la nuit.
-            // Un dégradé conique donne un liseré continu, sans raccord.
-            const rim = (alpha) => {
-                if (!c.createConicGradient) {
-                    return 'rgba(' + alpha[0] + ', 0.6)';
-                }
-                const g = c.createConicGradient(-0.75 - Math.PI, cx, cy);
-                g.addColorStop(0, 'rgba(' + alpha[0] + ', 0)');
-                g.addColorStop(0.3, 'rgba(' + alpha[0] + ', 0)');
-                g.addColorStop(0.5, 'rgba(' + alpha[0] + ', ' + alpha[1] + ')');
-                g.addColorStop(0.7, 'rgba(' + alpha[0] + ', 0)');
-                g.addColorStop(1, 'rgba(' + alpha[0] + ', 0)');
-                return g;
-            };
-            c.save();
-            c.filter = 'blur(' + Math.max(2, w / 70).toFixed(1) + 'px)';
-            c.strokeStyle = rim(['100, 160, 255', 0.7]);
-            c.lineWidth = w / 28;
-            c.beginPath();
-            c.arc(cx, cy, P * 1.01, 0, 6.283);
-            c.stroke();
-            c.filter = 'none';
-            c.strokeStyle = rim(['215, 235, 255', 1]);
-            c.lineWidth = Math.max(1, w / 220);
-            c.beginPath();
-            c.arc(cx, cy, P, 0, 6.283);
-            c.stroke();
-            c.restore();
-            // Moitiés avant des anneaux, par-dessus la planète.
-            RINGS.forEach((ring) => {
-                c.save();
-                c.translate(cx, cy);
-                c.rotate(ring.rot);
-                ringArc(ring, P, 0, Math.PI, t);
-                c.restore();
-            });
-            // Éclat de l'étoile, en haut à droite.
-            const sun = c.createRadialGradient(w * 0.86, w * 0.12, 0, w * 0.86, w * 0.12, w * 0.14);
-            sun.addColorStop(0, 'rgba(235, 245, 255, 0.95)');
-            sun.addColorStop(0.15, 'rgba(170, 205, 255, 0.5)');
-            sun.addColorStop(1, 'rgba(120, 170, 255, 0)');
-            c.fillStyle = sun;
-            c.fillRect(0, 0, w, w);
-        }
-        resize();
-        window.addEventListener('resize', () => { resize(); draw(performance.now() / 1000); });
-        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('a11y-motion');
-        if (still) {
-            draw(0);
-        } else {
-            let last = 0;
-            const loop = (now) => {
-                // Mouvement lent : une image toutes les 50 ms suffit et ménage la batterie.
-                if (now - last > 50) {
-                    last = now;
-                    draw(now / 1000);
-                }
-                requestAnimationFrame(loop);
-            };
             requestAnimationFrame(loop);
         }
+        requestAnimationFrame(loop);
     }
     const scene = document.createElement('div');
     scene.className = 'fondation-scene';
     scene.setAttribute('aria-hidden', 'true');
-    const trantor = document.createElement('div');
-    trantor.className = 'trantor';
-    const crop = document.createElement('div');
-    crop.className = 'planet-crop';
-    const orbit = document.createElement('div');
-    orbit.className = 'orbit';
-    const tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.textContent = 'TRANTOR';
-    trantor.append(orbit, crop, tag);
-    scene.appendChild(trantor);
     document.body.prepend(scene);
-    trantorPlanet(crop);
+    orbitsDecor(scene);
 
     // ----- Anneaux d'équations (SVG) -----
     // Équations de « psychohistoire » inventées pour le décor.
     const equations = [
         'Ψ(t) = Σ pᵢ · e^(λᵢ t) · ∂Ω/∂t = −∇·J · lim n→∞ σ/√n · ',
         'P(A|B) = P(B|A) P(A) / P(B) · ∫ ρ(x,t) dx = 1 · Δ ≤ 1 / 1 000 ans · ',
-        'Seldon · Terminus · Trantor · ∮ F·dl · dS ≥ 0 · μ ± 2σ · ',
+        'Seldon · Terminus · Plan · ∮ F·dl · dS ≥ 0 · μ ± 2σ · ',
         'H = −Σ pᵢ log pᵢ · ∇²φ = 4πGρ · x(n+1) = r x(n) (1 − x(n)) · ',
     ];
     let ringId = 0;

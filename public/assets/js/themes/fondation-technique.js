@@ -1,5 +1,5 @@
 // Thème « Fondation » (moderne et technique) : ajoute le décor en arrière-plan.
-// Planètes Trantor, Terminus et Synnax avec repères de ciblage et étiquettes,
+// Planètes Terminus et Synnax avec repères de ciblage et étiquettes,
 // liens du réseau chiral entre elles (touche Death Stranding) et vaisseau de Seldon.
 // Tout est décoratif (aria-hidden) ; les animations sont en CSS et s'arrêtent
 // avec « Réduire les animations ».
@@ -21,8 +21,8 @@
     strands.setAttribute('class', 'strands');
     strands.setAttribute('viewBox', '0 0 100 100');
     strands.setAttribute('preserveAspectRatio', 'none');
-    const points = { trantor: [88, 32], synnax: [8, 31], terminus: [6, 82] };
-    [['trantor', 'synnax'], ['synnax', 'terminus'], ['terminus', 'trantor']].forEach(([a, b]) => {
+    const points = { synnax: [8, 31], terminus: [6, 82] };
+    [['synnax', 'terminus']].forEach(([a, b]) => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('x1', points[a][0]);
         line.setAttribute('y1', points[a][1]);
@@ -37,7 +37,6 @@
     const planets = [
         { name: 'synnax', label: 'SYNNAX', info: 'OCÉAN' },
         { name: 'terminus', label: 'TERMINUS', info: 'FONDATION' },
-        { name: 'trantor', label: 'TRANTOR', info: 'CAPITALE' },
     ];
     planets.forEach(({ name, label, info }) => {
         const planet = document.createElement('div');
