@@ -1,5 +1,5 @@
 // Thème « Fondation classique » (clair) : ajoute le décor en arrière-plan.
-// Planètes Trantor, Terminus et Synnax, liens du réseau chiral entre elles (touche Death Stranding)
+// Planètes Terminus et Synnax, liens du réseau chiral entre elles (touche Death Stranding)
 // et vaisseau de Seldon qui traverse le ciel. Tout est décoratif (aria-hidden) ;
 // les animations sont gérées en CSS et s'arrêtent avec « Réduire les animations ».
 
@@ -21,8 +21,8 @@
     strands.setAttribute('class', 'strands');
     strands.setAttribute('viewBox', '0 0 100 100');
     strands.setAttribute('preserveAspectRatio', 'none');
-    const points = { trantor: [86, 30], synnax: [8, 31], terminus: [6, 86] };
-    [['trantor', 'synnax'], ['synnax', 'terminus'], ['terminus', 'trantor']].forEach(([a, b]) => {
+    const points = { synnax: [8, 31], terminus: [6, 86] };
+    [['synnax', 'terminus']].forEach(([a, b]) => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('x1', points[a][0]);
         line.setAttribute('y1', points[a][1]);
@@ -33,7 +33,7 @@
     });
     scene.appendChild(strands);
 
-    ['synnax', 'terminus', 'trantor', 'vaisseau'].forEach((name) => {
+    ['synnax', 'terminus', 'vaisseau'].forEach((name) => {
         const img = document.createElement('img');
         img.src = imgDir + name + '.svg';
         img.alt = '';

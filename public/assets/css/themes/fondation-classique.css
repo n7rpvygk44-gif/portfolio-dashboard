@@ -1,7 +1,7 @@
 /* =====================================================================
    Thème « Fondation classique » (clair) : univers de Fondation d'Asimov.
    - Ciel d'aube galactique, or impérial, bleu du Radiant
-   - Planètes de l'univers : Trantor, Terminus, Synnax (illustrations originales)
+   - Planètes de l'univers : Terminus, Synnax (illustrations originales)
    - Le vaisseau de Seldon qui traverse le ciel
    - Le Radiant : le plan des compétences en orbite sur la page d'accueil
    Touches : Death Stranding 2 (liens entre les planètes, réseau chiral)
@@ -46,7 +46,6 @@
 /* ----- Décor : planètes, liens du réseau chiral et vaisseau (créés par fondation.js) ----- */
 .fondation-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .fondation-scene img { position: absolute; height: auto; }
-.fondation-scene .trantor { width: min(36vw, 520px); right: -7vw; top: 7vh; }
 .fondation-scene .terminus { width: min(20vw, 300px); left: -3vw; bottom: 3vh; }
 .fondation-scene .synnax { width: min(10vw, 150px); left: 3vw; top: 24vh; opacity: 0.9; }
 .fondation-scene .strands { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -63,7 +62,6 @@
     100% { transform: translateX(120vw) translateY(-8vh) rotate(-4deg); }
 }
 @media (max-width: 900px) {
-    .fondation-scene .trantor { width: 46vw; right: -16vw; top: 4vh; opacity: 0.45; }
     .fondation-scene .terminus { width: 32vw; left: -10vw; opacity: 0.45; }
     .fondation-scene .synnax, .fondation-scene .strands { display: none; }
     .fondation-scene .vaisseau { width: 34vw; opacity: 0.7; }

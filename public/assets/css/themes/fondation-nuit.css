@@ -1,6 +1,6 @@
 /* =====================================================================
    Thème « Fondation (nuit) » : univers de Fondation d'Asimov en dominante
-   (Empire galactique, or de Trantor, Radiant de Hari Seldon, Terminus,
+   (Empire galactique, or impérial, Radiant de Hari Seldon, Terminus,
    Encyclopédie Galactique), avec des touches de Death Stranding 2 de Hideo Kojima
    (réseau chiral, liens entre les étoiles, interface holographique) et de Matrix
    (pluie d'équations de psychohistoire).
@@ -13,7 +13,7 @@
     --text: #dfe6f3;
     --muted: #9aa8c2;
     --border: #2c3a5c;
-    --accent: #e8c26a;       /* or impérial de Trantor */
+    --accent: #e8c26a;       /* or impérial */
     --accent-text: #0a0f1c;
     --code-bg: #0e1830;
     --focus: #5fd4ff;
@@ -145,7 +145,7 @@
 }
 .theme-fondation-nuit .hero > * { position: relative; z-index: 1; max-width: 60%; }
 .theme-fondation-nuit .hero::before {
-    content: "◉ RÉSEAU CHIRAL · TERMINUS ⟷ TRANTOR · PLAN BTS SIO SISR" / "";
+    content: "◉ RÉSEAU CHIRAL · TERMINUS ⟷ SISR · PLAN BTS SIO SISR" / "";
     position: absolute;
     top: 0.8rem;
     left: 2rem;

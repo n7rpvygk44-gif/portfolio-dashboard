@@ -311,7 +311,7 @@ td.check { text-align: center; color: var(--accent); font-weight: 700; }
    quel que soit le thème choisi. Les règles sont marquées !important pour passer devant les couleurs
    propres à chaque thème. Rapports de contraste (WCAG AA demande 4,5:1 pour le texte) :
    texte ivoire 12:1, texte secondaire 7:1, orange 6,6:1 sur les cartes, argent 9,5:1, bouton actif 6,6:1.
-   Avec le thème Fondation, Trantor, le Radiant et la cinématique restent affichés, en version nuit.
+   Avec le thème Fondation, les orbites dorées, le Radiant et la cinématique restent affichés, en version nuit.
    Les décors des autres thèmes (ciel étoilé, pluie de caractères) sont masqués. */
 :root.a11y-contrast-dark {
     --cd-bg: #15171c;          /* anthracite légèrement bleuté */
@@ -326,7 +326,7 @@ td.check { text-align: center; color: var(--accent); font-weight: 700; }
     --cd-line: rgba(201, 206, 216, 0.28);
     color-scheme: dark;
     /* Pas de fond sur <html> : celui de <body> s'étend alors à toute la fenêtre,
-       et les décors placés derrière la page (Trantor) restent visibles. */
+       et les décors placés derrière la page (orbites du thème Fondation) restent visibles. */
 }
 :root.a11y-contrast-dark body {
     --bg: var(--cd-bg); --surface: var(--cd-surface); --surface-strong: var(--cd-surface-strong);
@@ -489,12 +489,14 @@ td.check { text-align: center; color: var(--accent); font-weight: 700; }
 :root.a11y-contrast-dark body .sound-icon { background-color: currentColor !important; }
 :root.a11y-contrast-dark body :focus-visible { outline: 2px solid var(--cd-orange) !important; outline-offset: 3px !important; }
 :root.a11y-contrast-dark body svg text { fill: var(--cd-text) !important; }
-/* Thème Fondation : on garde Trantor, le Radiant, l'introduction et la cinématique, version nuit */
-:root.a11y-contrast-dark .fondation-scene .planet-crop {
-    box-shadow: 0 0 0 1px rgba(255, 154, 61, 0.65), 0 0 0 6px rgba(21, 23, 28, 0.9), 0 0 0 7px rgba(201, 206, 216, 0.6), 0 0 60px rgba(255, 122, 26, 0.25);
-}
-:root.a11y-contrast-dark .fondation-scene .orbit { border-color: rgba(201, 206, 216, 0.35); }
-:root.a11y-contrast-dark .fondation-scene .tag { color: var(--cd-silver); }
+/* Thème Fondation : on garde les orbites, le Radiant, l'introduction et la cinématique, version nuit.
+   Orbites en argent, lumières orange flamboyant (couleurs du mode). */
+:root.a11y-contrast-dark .fondation-scene .orbites { opacity: 0.9; }
+:root.a11y-contrast-dark .fondation-scene .orbite ellipse { stroke: var(--cd-silver); }
+:root.a11y-contrast-dark .fondation-scene .orbite .lumiere,
+:root.a11y-contrast-dark .fondation-scene .orbite .lueur,
+:root.a11y-contrast-dark .fondation-scene .centre { fill: var(--cd-orange-light); }
+:root.a11y-contrast-dark .fondation-scene .orbites stop { stop-color: var(--cd-orange); }
 :root.a11y-contrast-dark body .radiant-intro {
     /* Même ciel étoilé que les pages, avec le soleil lointain */
     background-color: #0e0f14 !important;
